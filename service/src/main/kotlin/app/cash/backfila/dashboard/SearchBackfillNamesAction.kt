@@ -45,7 +45,7 @@ class SearchBackfillNamesAction @Inject constructor(
       queryFactory.newQuery<RegisteredBackfillQuery>()
         .serviceId(dbService.id)
         .constraint { registeredBackfillRoot ->
-          like(registeredBackfillRoot.get("name"), "%$q%")
+          like(lower(registeredBackfillRoot.get("name")), "%${q.lowercase()}%")
         }
         .list(session)
         .map { it.name }

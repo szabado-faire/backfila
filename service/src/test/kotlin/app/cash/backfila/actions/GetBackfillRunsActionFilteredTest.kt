@@ -360,7 +360,64 @@ class GetBackfillRunsActionFilteredTest {
         backfill_name = "sandwich",
         created_by_user = "chen",
       )
-      assertThat(backfillSearchResults.paused_backfills).hasSize(0)
+      assertThat(backfillSearchResults.paused_backfills).hasSize(1)
+    }
+  }
+
+  @Test
+  fun `case-insensitive search`() {
+    scope.fakeCaller(user = "Molly.Baker") {
+      createBackfillAction.create(
+        "deep-fryer",
+        RESERVED_VARIANT,
+        CreateBackfillRequest.Builder()
+          .backfill_name("ChickenSandwich")
+          .build(),
+      )
+      createBackfillAction.create(
+        "deep-fryer",
+        RESERVED_VARIANT,
+        CreateBackfillRequest.Builder()
+          .backfill_name("TurkeySandwich")
+          .build(),
+      )
+
+      // Lowercase query matches mixed-case backfill name.
+      assertThat(
+        getBackfillRunsAction.backfillRuns(
+          service = "deep-fryer",
+          variant = RESERVED_VARIANT,
+          backfill_name = "sandwich",
+        ).paused_backfills,
+      ).hasSize(2)
+
+      // Uppercase query matches mixed-case backfill name.
+      assertThat(
+        getBackfillRunsAction.backfillRuns(
+          service = "deep-fryer",
+          variant = RESERVED_VARIANT,
+          backfill_name = "CHICKEN",
+        ).paused_backfills,
+      ).hasSize(1)
+
+      // Uppercase query matches lowercase-ish user name.
+      assertThat(
+        getBackfillRunsAction.backfillRuns(
+          service = "deep-fryer",
+          variant = RESERVED_VARIANT,
+          created_by_user = "MOLLY",
+        ).paused_backfills,
+      ).hasSize(2)
+
+      // Combined filters both applied case-insensitively.
+      assertThat(
+        getBackfillRunsAction.backfillRuns(
+          service = "deep-fryer",
+          variant = RESERVED_VARIANT,
+          backfill_name = "SANDWICH",
+          created_by_user = "molly.baker",
+        ).paused_backfills,
+      ).hasSize(2)
     }
   }
 

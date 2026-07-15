@@ -46,7 +46,7 @@ class SearchUsersAction @Inject constructor(
       queryFactory.newQuery<BackfillRunQuery>()
         .serviceId(dbService.id)
         .constraint { backfillRunRoot ->
-          like(backfillRunRoot.get("created_by_user"), "%$q%")
+          like(lower(backfillRunRoot.get("created_by_user")), "%${q.lowercase()}%")
         }
         .list(session)
         .mapNotNull { it.created_by_user }

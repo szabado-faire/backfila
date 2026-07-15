@@ -198,7 +198,7 @@ class GetBackfillRunsAction @Inject constructor(
     } else {
       this.constraint { backfillRunRoot ->
         val registeredBackfillJoin = backfillRunRoot.join<DbBackfillRun, DbRegisteredBackfill>("registered_backfill")
-        like(registeredBackfillJoin.get("name"), "%$backfillName%")
+        like(lower(registeredBackfillJoin.get("name")), "%${backfillName.lowercase()}%")
       }
     }
   }
@@ -208,7 +208,7 @@ class GetBackfillRunsAction @Inject constructor(
       this
     } else {
       this.constraint { backfillRunRoot ->
-        like(backfillRunRoot.get("created_by_user"), "%$author%")
+        like(lower(backfillRunRoot.get("created_by_user")), "%${author.lowercase()}%")
       }
     }
   }
